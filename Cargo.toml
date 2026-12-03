@@ -1,9 +1,10 @@
 [package]
 authors = ["Jake O'Shannessy <joshannessy@smokecloud.com>"]
-edition = "2021"
+edition = "2024"
 name = "fdspp"
 version = "0.3.3"
 license = "GPL-2.0-or-later"
+rust-version = "1.85.0"
 
 [workspace]
 members = [".", "wasm"]

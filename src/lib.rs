@@ -1,6 +1,6 @@
 use namelist::{
-    tokenizer::{NmlParseError, Span, Token, TokenizerError},
     Namelist, ParsedNamelist,
+    tokenizer::{NmlParseError, Span, Token, TokenizerError},
 };
 use serde::{Deserialize, Serialize};
 use std::{

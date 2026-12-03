@@ -1,6 +1,6 @@
 #[cfg(test)]
 mod integration {
-    use namelist::{tokenizer::Token, Namelist, ParsedNamelist};
+    use namelist::{Namelist, ParsedNamelist, tokenizer::Token};
 
     #[test]
     fn test_file_e() {
@@ -9,10 +9,10 @@ mod integration {
         let nmls: Vec<_> = parser.collect();
         let mut new = String::new();
         for nml in nmls {
-            if let Ok(Namelist::Actual { ref tokens }) = nml {
-                if tokens.get(1).map(|t| &t.token) == Some(&Token::Identifier("MESH".to_string())) {
-                    let _pnml = ParsedNamelist::from_namelist(nml.as_ref().unwrap()).unwrap();
-                }
+            if let Ok(Namelist::Actual { ref tokens }) = nml
+                && tokens.get(1).map(|t| &t.token) == Some(&Token::Identifier("MESH".to_string()))
+            {
+                let _pnml = ParsedNamelist::from_namelist(nml.as_ref().unwrap()).unwrap();
             }
             new.push_str(&nml.expect("test parse failed").to_string());
         }

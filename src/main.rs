@@ -1,5 +1,5 @@
 use clap::{
-    crate_name, crate_version, value_parser, Arg, ArgAction, ArgGroup, ArgMatches, Command,
+    Arg, ArgAction, ArgGroup, ArgMatches, Command, crate_name, crate_version, value_parser,
 };
 use fdspp::{FdsParseError, Transforms};
 use std::{

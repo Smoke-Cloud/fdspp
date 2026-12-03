@@ -1,9 +1,9 @@
 Name:           fdspp
-Version:        0.2.6
+Version:        0.3.3
 Release:        1%{?dist}
 Summary:        FDS Pre-Processor
 
-License:        AllRightsReserved
+License:        GPL-2.0-or-later
 Source0:        fdspp-%{version}.tar.gz
 Url:            https://smokecloud.io
 

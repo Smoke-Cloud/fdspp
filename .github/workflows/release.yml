@@ -11,10 +11,13 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        container:
-          - "fedora:37"
-          - "rockylinux:9"
-          - "rockylinux:8"
+        include:
+          - container: "fedora:37"
+            distro: fedora-37
+          - container: "rockylinux:9"
+            distro: rockylinux-9
+          - container: "rockylinux:8"
+            distro: rockylinux-8
     container: ${{ matrix.container }}
     steps:
       - name: Install git
@@ -52,9 +55,9 @@ jobs:
           ls rpmbuild/RPMS/${arch}
           mkdir -p dist
           cp rpmbuild/RPMS/${arch}/fdspp-${version}-${release}.${arch}.rpm dist
-      - uses: actions/upload-artifact@v3
+      - uses: actions/upload-artifact@v4
         with:
-          name: fdspp-rpm
+          name: fdspp-rpm-${{ matrix.distro }}
           path: |
             dist/*.rpm
 
@@ -72,19 +75,11 @@ jobs:
           override: true
       - name: Build
         run: cargo build --all --release
+      - name: Install WiX
+        run: dotnet tool install --global wix --version 4.0.5
       - name: Build Installer
-        shell: bash
-        env:
-          WIX_PATH_CANDLE: "C:/Program Files (x86)/WiX Toolset v3.11/bin/candle.exe"
-          WIX_PATH_LIGHT: "C:/Program Files (x86)/WiX Toolset v3.11/bin/light.exe"
-        run: |
-          mkdir wixout
-          ls
-          "$WIX_PATH_CANDLE" FdsPpInstaller.wxs -o wixout/
-          "$WIX_PATH_LIGHT" wixout/*.wixobj -o FdsPpInstaller.msi
-          mkdir dist
-          cp FdsPpInstaller.msi dist
-      - uses: actions/upload-artifact@v3
+        run: wix build FdsPpInstaller.wxs -arch x64 -o dist/FdsPpInstaller.msi
+      - uses: actions/upload-artifact@v4
         with:
           name: fdspp-msi
           path: |

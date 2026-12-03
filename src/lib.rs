@@ -12,6 +12,11 @@ use std::{
 #[derive(Copy, Clone, Default, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct Transforms {
     pub n_mpi: Option<u32>,
+    pub remove_comments: bool,
+    pub remove_mpi: bool,
+    pub remove_slice_ids: bool,
+    pub remove_obst_ids: bool,
+    pub sort_dedup: bool,
 }
 
 #[derive(Clone, Default, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -29,6 +34,58 @@ pub fn apply_transforms(
     // If the number of MPI processes has been nominated, reallocate meshes.
     if let Some(n_mpi) = transforms.n_mpi {
         outcome.mesh_allocation = Some(fds_file.allocate_mpi_processes(n_mpi)?);
+    }
+    if transforms.remove_comments {
+        fds_file = FdsFile {
+            nmls: fds_file
+                .nmls
+                .into_iter()
+                .filter(|c| matches!(c, Namelist::Actual { .. }))
+                .collect(),
+        }
+    }
+    if transforms.remove_obst_ids {
+        for nml in fds_file.nmls.iter_mut() {
+            let relevant = {
+                let Some(group) = nml.find_group() else {
+                    continue;
+                };
+                group == "OBST"
+            };
+            if relevant {
+                nml.remove_parameter("ID");
+            }
+        }
+    }
+    if transforms.remove_slice_ids {
+        for nml in fds_file.nmls.iter_mut() {
+            let relevant = {
+                let Some(group) = nml.find_group() else {
+                    continue;
+                };
+                group == "SLCF"
+            };
+            if relevant {
+                nml.remove_parameter("ID");
+            }
+        }
+    }
+    if transforms.remove_slice_ids {
+        for nml in fds_file.nmls.iter_mut() {
+            let relevant = {
+                let Some(group) = nml.find_group() else {
+                    continue;
+                };
+                group == "MESH"
+            };
+            if relevant {
+                nml.remove_parameter("MPI_PROCESS");
+            }
+        }
+    }
+    if transforms.sort_dedup {
+        fds_file.nmls.sort_by_cached_key(|a| a.to_string());
+        fds_file.nmls.dedup_by_key(|a| a.to_string());
     }
     fds_file
         .write_all(output_handle)

@@ -118,8 +118,20 @@ fn run(
     input_handle: impl Read,
     output_handle: impl Write,
 ) -> Result<(), FdsParseError> {
-    let transforms = Transforms {
-        n_mpi: matches.get_one::<u32>("N-PROCESSES").copied(),
+    let transforms = if matches.get_flag("NORMALIZE") {
+        Transforms {
+            remove_comments: true,
+            remove_mpi: true,
+            remove_slice_ids: true,
+            remove_obst_ids: true,
+            sort_dedup: true,
+            ..Default::default()
+        }
+    } else {
+        Transforms {
+            n_mpi: matches.get_one::<u32>("N-PROCESSES").copied(),
+            ..Default::default()
+        }
     };
     let outcomes = fdspp::apply_transforms(&transforms, input_handle, output_handle)?;
     if let Some(mesh_allocation) = outcomes.mesh_allocation {
